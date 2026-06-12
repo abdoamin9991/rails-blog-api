@@ -21,4 +21,9 @@ RSpec.describe JsonWebToken do
     expect(payload).to be_nil
   end
 
+  it 'returns nil for a nil token' do
+    payload = JsonWebToken.decode(nil)
+    expect(payload).to be_nil
+  end
+
 end
