@@ -9,5 +9,5 @@ Rails.application.routes.draw do
   # root "posts#index"
   post "/signup", to: "users#create"
   post '/login', to: 'sessions#create'
-  resources :posts, only: [:index]
+  resources :posts, only: [:index, :show, :create, :update, :destroy]
 end
