@@ -12,16 +12,18 @@ class PostsController < ApplicationController
 
   def create
     post = @current_user.posts.build(post_params)
+    post.tags = build_tags
     if post.save
-      render json: post, status: :created
+      render json: post_json(post), status: :created
     else
       render json: { errors: post.errors.full_messages }, status: :unprocessable_content
     end
   end
 
   def update
+    @post.tags = build_tags
     if @post.update(post_params)
-      render json: @post, status: :ok
+      render json: post_json(@post), status: :ok
     else
       render json: { errors: @post.errors.full_messages }, status: :unprocessable_content
     end
@@ -33,6 +35,15 @@ class PostsController < ApplicationController
   end
 
   private
+
+  def build_tags
+    names = params.dig(:post, :tags) || []
+    names.reject(&:blank?).map { |n| Tag.find_or_create_by(name: n&.downcase&.strip) }.uniq
+  end
+
+  def post_json(post)
+    post.as_json.merge(tags: post.tags.map(&:name))
+  end
 
   def set_post
     @post = @current_user.posts.find(params[:id])
