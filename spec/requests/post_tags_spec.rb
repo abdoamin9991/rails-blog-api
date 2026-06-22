@@ -10,7 +10,8 @@ RSpec.describe 'Tagging posts', type: :request do
     it 'creates the post and its tags' do
       post "/posts/", params: { post: { title: "title1", body: "body1", tags: %w[Rails Ruby React] } }, headers: headers
       expect(response).to have_http_status(:created)
-      expect(JSON.parse(response.body)['tags']).to include('react')
+      names = JSON.parse(response.body)['tags'].map { |t| t['name'] }
+      expect(names).to include('react')
     end
     it 'reuses an existing tag instead of duplicating it' do
       Tag.create!(name: 'react')
@@ -19,7 +20,8 @@ RSpec.describe 'Tagging posts', type: :request do
     end
     it 'normalizes names so case/whitespace variants collapse to one tag' do
       post "/posts/", params: { post: { title: "title3", body: "body3", tags: %w[REACT] } }, headers: headers
-      expect(JSON.parse(response.body)['tags']).to include('react')
+      names = JSON.parse(response.body)['tags'].map { |t| t['name'] }
+      expect(names).to include('react')
     end
     it 'collapses duplicate names within a single request' do
       post "/posts/", params: { post: { title: "title4", body: "body4", tags: %w[React REACT react] } }, headers: headers
@@ -31,7 +33,8 @@ RSpec.describe 'Tagging posts', type: :request do
     it 'replaces the post tags with the new set' do
       post "/posts/", params: { post: { title: "title5", body: "body5", tags: %w[Rails Ruby React] } }, headers: headers
       patch "/posts/#{JSON.parse(response.body)['id']}", params: { post: { title: "title5", body: "body5", tags: %w[Rails React] } }, headers: headers
-      expect(JSON.parse(response.body)['tags']).to_not include('ruby')
+      names = JSON.parse(response.body)['tags'].map { |t| t['name'] }
+      expect(names).to_not include('ruby')
     end
     it 'removes all tags when given an empty array' do
       post "/posts/", params: { post: { title: "title6", body: "body6", tags: %w[Rails Ruby React] } }, headers: headers

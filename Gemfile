@@ -51,3 +51,4 @@ end
 
 gem "rspec-rails", "~> 8.0"
 gem 'jwt'
+gem "active_model_serializers", "~> 0.10.0"

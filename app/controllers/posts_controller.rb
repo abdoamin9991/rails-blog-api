@@ -3,7 +3,7 @@ class PostsController < ApplicationController
   before_action :set_post, only: %w[show update destroy]
 
   def index
-    render json: @current_user.posts
+    render json: @current_user.posts.includes(:tags)
   end
 
   def show
@@ -12,21 +12,22 @@ class PostsController < ApplicationController
 
   def create
     post = @current_user.posts.build(post_params)
-    post.tags = build_tags
-    if post.save
-      render json: post_json(post), status: :created
-    else
-      render json: { errors: post.errors.full_messages }, status: :unprocessable_content
+    ActiveRecord::Base.transaction do
+      post.tags = build_tags
+      post.save!
     end
+    render json: post, status: :created
+  rescue ActiveRecord::RecordInvalid
+    render json: { errors: post&.errors&.full_messages }, status: :unprocessable_content
+
   end
 
   def update
+    @post.update!(post_params)
     @post.tags = build_tags
-    if @post.update(post_params)
-      render json: post_json(@post), status: :ok
-    else
-      render json: { errors: @post.errors.full_messages }, status: :unprocessable_content
-    end
+    render json: @post, status: :ok
+  rescue ActiveRecord::RecordInvalid
+    render json: { errors: @post.errors.full_messages }, status: :unprocessable_content
   end
 
   def destroy
@@ -39,10 +40,6 @@ class PostsController < ApplicationController
   def build_tags
     names = params.dig(:post, :tags) || []
     names.reject(&:blank?).map { |n| Tag.find_or_create_by(name: n&.downcase&.strip) }.uniq
-  end
-
-  def post_json(post)
-    post.as_json.merge(tags: post.tags.map(&:name))
   end
 
   def set_post
