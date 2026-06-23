@@ -3,7 +3,7 @@ class PostsController < ApplicationController
   before_action :set_post, only: %w[show update destroy]
 
   def index
-    render json: @current_user.posts.includes(:tags)
+    render json: Pagination.call(@current_user.posts.includes(:tags), params)
   end
 
   def show
