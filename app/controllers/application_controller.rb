@@ -1,4 +1,5 @@
 class ApplicationController < ActionController::API
+  include ErrorHandling
   attr_reader :current_user
 
   rescue_from ActiveRecord::RecordNotFound do
@@ -10,6 +11,6 @@ class ApplicationController < ActionController::API
     token = header&.split(' ')&.last
     payload = JsonWebToken.decode(token)
     @current_user = payload && User.find_by(id: payload[:user_id])
-    render json: { error: 'unauthorized' }, status: :unauthorized unless @current_user
+    render_error(['unauthorized'], :unauthorized) unless @current_user
   end
 end
